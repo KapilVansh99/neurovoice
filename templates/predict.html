@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Voice Screening — NeuroVoice{% endblock %}
+
+{% block content %}
+<section class="predict-shell">
+  <div class="container">
+    <div class="mb-4">
+      <div class="section-eyebrow">Screening Workspace</div>
+      <h2 class="section-title mb-1">Enter voice measurements</h2>
+      <p class="section-sub mb-0">Load a real sample subject to try it instantly, or enter your own 22 acoustic measurements below.</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- ================= LEFT: FORM ================= -->
+      <div class="col-lg-7">
+
+        <div class="glass-card p-3 p-md-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h6 class="mb-0" style="font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--teal-500); font-weight:700;">
+              <i class="bi bi-magic me-1"></i>Quick Demo — Load Sample Subject
+            </h6>
+          </div>
+          <div class="d-flex flex-wrap gap-2" id="sampleChips"></div>
+        </div>
+
+        <div class="glass-card p-3 p-md-4 mb-3">
+          <label class="form-label-nv"><i class="bi bi-person-badge"></i> Patient / Subject ID (optional)</label>
+          <input type="text" class="form-control form-control-nv" id="patientId" placeholder="e.g. Auto-generated if left blank">
+        </div>
+
+        <form id="predictForm" novalidate>
+          <div id="fieldGroups"></div>
+
+          <div class="d-flex align-items-center gap-3 mt-3">
+            <button type="submit" class="btn nv-btn-primary nv-btn-lg" id="submitBtn">
+              <i class="bi bi-cpu me-2"></i>Run AI Screening
+            </button>
+            <button type="button" class="btn nv-btn-outline" id="clearBtn">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Clear
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ================= RIGHT: RESULT PANEL ================= -->
+      <div class="col-lg-5">
+        <div class="result-panel">
+          <div class="glass-card p-4" id="resultCard">
+            <div class="result-empty-state" id="resultEmpty">
+              <i class="bi bi-activity"></i>
+              <h6 class="mt-2">No screening run yet</h6>
+              <p class="mb-0" style="font-size:.85rem;">Fill in the form (or load a sample) and click <strong>Run AI Screening</strong> to see your result here.</p>
+            </div>
+
+            <div id="resultContent" class="d-none">
+              <!-- Filled dynamically by predict.js -->
+            </div>
+          </div>
+
+          <div class="glass-card p-4 mt-3" id="importanceCard">
+            <h6 class="mb-3" style="font-size:.82rem; text-transform:uppercase; letter-spacing:.05em; color:var(--teal-500); font-weight:700;">
+              <i class="bi bi-bar-chart-steps me-1"></i>Top Predictive Features
+            </h6>
+            <canvas id="importanceChart" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.NV_FEATURES = {{ features|tojson }};
+  window.NV_SAMPLES = {{ samples|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}

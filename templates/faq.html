@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}FAQ — NeuroVoice{% endblock %}
+
+{% block content %}
+<section class="nv-hero" style="padding: 5rem 0 4rem;">
+  <div class="container position-relative">
+    <div class="nv-hero-eyebrow animate-in"><i class="bi bi-question-circle"></i> Frequently Asked Questions</div>
+    <h1 class="animate-in delay-1" style="font-size: clamp(2rem, 3.4vw, 2.9rem);">Everything you might want to know</h1>
+  </div>
+</section>
+
+<section class="nv-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-9 mx-auto">
+        <div class="glass-card p-4 p-md-5">
+
+          <div class="faq-item open">
+            <div class="faq-question">Is this a real medical diagnosis tool? <i class="bi bi-chevron-down faq-chevron"></i></div>
+            <div class="faq-answer">No. NeuroVoice is an academic screening prototype built for demonstration purposes. It analyzes voice biomarkers and provides a risk estimate, but it cannot replace a clinical diagnosis from a qualified neurologist, which typically involves physical examination, medical history, and often imaging.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">What data does the model use? <i class="bi bi-chevron-down faq-chevron"></i></div>
+            <div class="faq-answer">22 acoustic biomarkers extracted from sustained vowel phonation: fundamental frequency measures, jitter (pitch stability), shimmer (amplitude stability), noise ratios, and nonlinear dynamical measures like RPDE, DFA, and PPE — the same feature set used in the widely-cited UCI Parkinson's voice dataset.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">How accurate is the model? <i class="bi bi-chevron-down faq-chevron"></i></div>
+            <div class="faq-answer">The selected Random Forest model achieves roughly 90% accuracy and a 93% F1-score on held-out test data — comparable to published academic results on this feature set. See the About page for full metrics.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">What do the risk tiers mean? <i class="bi bi-chevron-down faq-chevron"></i></div>
+            <div class="faq-answer">Low risk (&lt;35% probability) suggests preventive habits are sufficient. Moderate risk (35–65%) suggests a general-physician consult and symptom tracking. High risk (&ge;65%) suggests prompt neurologist referral. Every tier includes a reminder that this is a screening aid, not a diagnosis.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">Can I download my results? <i class="bi bi-chevron-down faq-chevron"></i></div>
+            <div class="faq-answer">Yes — after running a screening, click "Download PDF Report" to get a professionally formatted report with your prediction, confidence score, risk tier, and full recommendation set, suitable to bring to a doctor's appointment.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">Is my data stored anywhere? <i class="bi bi-chevron-down faq-chevron"></i></div>
+            <div class="faq-answer">Basic prediction metadata (a generated patient ID, timestamp, prediction, and risk tier — not your raw voice measurements) is logged locally for the admin dashboard's history and statistics view. No audio is ever recorded or stored by this prototype.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">What machine learning model is used? <i class="bi bi-chevron-down faq-chevron"></i></div>
+            <div class="faq-answer">A Random Forest classifier, selected after comparing it against a Support Vector Machine and Logistic Regression during development. Random Forest was chosen for its top F1-score and stable cross-validation performance.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">Can I try it without real voice data? <i class="bi bi-chevron-down faq-chevron"></i></div>
+            <div class="faq-answer">Yes — the Screening page includes "Load Sample Subject" buttons that auto-fill the form with real measurements from the test dataset, so you can try the full flow instantly.</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

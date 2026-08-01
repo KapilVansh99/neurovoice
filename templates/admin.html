@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — NeuroVoice{% endblock %}
+
+{% block content %}
+<section class="nv-hero" style="padding: 4rem 0 3rem;">
+  <div class="container position-relative">
+    <div class="nv-hero-eyebrow animate-in"><i class="bi bi-speedometer2"></i> Admin Dashboard</div>
+    <h1 class="animate-in delay-1" style="font-size: clamp(1.8rem, 3vw, 2.6rem);">Prediction history & model stats</h1>
+    <p class="lead animate-in delay-2" style="max-width: 640px;">A live view into every screening run through NeuroVoice, plus the underlying model's benchmark performance.</p>
+  </div>
+</section>
+
+<section class="nv-section-sm">
+  <div class="container">
+
+    <!-- Stats row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-clipboard2-data"></i></div>
+          <div class="stat-value">{{ stats.total_predictions }}</div>
+          <div class="stat-label">Total Screenings</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+          <div class="stat-value">{{ stats.pd_flagged }}</div>
+          <div class="stat-label">PD Indicators Flagged</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-shield-fill-exclamation"></i></div>
+          <div class="stat-value">{{ stats.high_risk_count }}</div>
+          <div class="stat-label">High-Risk Cases</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="bi bi-percent"></i></div>
+          <div class="stat-value">{{ stats.avg_confidence }}%</div>
+          <div class="stat-label">Avg. Confidence</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="glass-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h6 class="mb-0" style="font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--teal-500); font-weight:700;">
+              <i class="bi bi-clock-history me-1"></i>Recent Predictions
+            </h6>
+            <a href="{{ url_for('admin.export_csv') }}" class="btn nv-btn-outline btn-sm"><i class="bi bi-download me-1"></i>Export CSV</a>
+          </div>
+
+          {% if records %}
+          <div class="table-responsive">
+            <table class="table nv-table mb-0">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Patient</th><th>Timestamp (UTC)</th><th>Prediction</th><th>Confidence</th><th>Risk</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in records %}
+                <tr>
+                  <td>#{{ r.id }}</td>
+                  <td>{{ r.patient_id }}</td>
+                  <td>{{ r.timestamp }}</td>
+                  <td>{{ "Parkinson's Indicators" if r.prediction == 1 else "Healthy" }}</td>
+                  <td>{{ '%.1f'|format(r.probability*100) }}%</td>
+                  <td><span class="badge-risk {{ r.risk_tier }}">{{ r.risk_tier }}</span></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5" style="color:var(--text-muted);">
+            <i class="bi bi-inbox" style="font-size:2.2rem; opacity:.5;"></i>
+            <p class="mt-2 mb-0">No predictions logged yet. Run a screening to see it appear here.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="glass-card p-4">
+          <h6 class="mb-3" style="font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--teal-500); font-weight:700;">
+            <i class="bi bi-cpu me-1"></i>Model Performance
+          </h6>
+          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--surface-border);">
+            <span style="color:var(--text-secondary); font-size:.85rem;">Model</span><strong>{{ model_name }}</strong>
+          </div>
+          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--surface-border);">
+            <span style="color:var(--text-secondary); font-size:.85rem;">Accuracy</span><strong>{{ '%.1f'|format(metrics.accuracy*100) }}%</strong>
+          </div>
+          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--surface-border);">
+            <span style="color:var(--text-secondary); font-size:.85rem;">Precision</span><strong>{{ '%.1f'|format(metrics.precision*100) }}%</strong>
+          </div>
+          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--surface-border);">
+            <span style="color:var(--text-secondary); font-size:.85rem;">Recall</span><strong>{{ '%.1f'|format(metrics.recall*100) }}%</strong>
+          </div>
+          <div class="d-flex justify-content-between py-2">
+            <span style="color:var(--text-secondary); font-size:.85rem;">F1-Score</span><strong>{{ '%.1f'|format(metrics.f1_score*100) }}%</strong>
+          </div>
+        </div>
+
+        <div class="glass-card p-4 mt-3" style="background: rgba(241,169,59,0.06); border-color: rgba(241,169,59,0.2);">
+          <small style="color: var(--text-secondary); font-size: .8rem; line-height:1.5;">
+            <i class="bi bi-shield-lock me-1" style="color:#E8A33D;"></i>
+            This dashboard has no authentication in the default setup. Add access control before exposing it on a public deployment — see the README section "Securing the Admin Page."
+          </small>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

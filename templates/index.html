@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}NeuroVoice — AI Parkinson's Disease Screening{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+<section class="nv-hero">
+  <svg class="hero-waveform" viewBox="0 0 500 400" preserveAspectRatio="none">
+    <g fill="#6FC2BA">
+      {% for i in range(36) %}
+      <rect x="{{ i * 14 }}" y="{{ 200 - (40 + (i % 7) * 22) }}" width="7" height="{{ 80 + (i % 7) * 44 }}" rx="3" opacity="{{ 0.15 + (i % 4) * 0.08 }}" style="animation-delay: {{ (i % 6) * 0.15 }}s;"/>
+      {% endfor %}
+    </g>
+  </svg>
+
+  <div class="container position-relative">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <div class="nv-hero-eyebrow animate-in"><i class="bi bi-cpu"></i> AI-Powered Healthcare Screening</div>
+        <h1 class="animate-in delay-1">Detect Parkinson's Risk <span class="accent">Through Your Voice</span></h1>
+        <p class="lead animate-in delay-2">
+          NeuroVoice analyzes 22 clinically-validated acoustic biomarkers from voice recordings to screen for
+          Parkinson's Disease patterns — then delivers a risk-tiered plan covering medical, diet, exercise,
+          and mental wellness guidance. Fast, non-invasive, and built on real machine learning.
+        </p>
+        <div class="d-flex flex-wrap gap-3 animate-in delay-3">
+          <a href="{{ url_for('main.predict_page') }}" class="btn nv-btn-primary nv-btn-lg">
+            <i class="bi bi-mic-fill me-2"></i>Start Free Screening
+          </a>
+          <a href="{{ url_for('main.how_it_works') }}" class="btn nv-btn-outline nv-btn-lg" style="color:#fff !important; border-color: rgba(255,255,255,.25);">
+            <i class="bi bi-play-circle me-2"></i>How It Works
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section class="nv-section-sm" style="margin-top:-4.2rem; position:relative; z-index:3;">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card animate-in">
+          <div class="stat-icon"><i class="bi bi-diagram-3"></i></div>
+          <div class="stat-value">{{ model_name }}</div>
+          <div class="stat-label">ML Model Used</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card animate-in delay-1">
+          <div class="stat-icon"><i class="bi bi-bullseye"></i></div>
+          <div class="stat-value"><span data-countup="{{ (metrics.accuracy*100)|round(1) }}" data-decimals="1" data-suffix="%">0%</span></div>
+          <div class="stat-label">Model Accuracy</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card animate-in delay-2">
+          <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+          <div class="stat-value"><span data-countup="{{ (metrics.f1_score*100)|round(1) }}" data-decimals="1" data-suffix="%">0%</span></div>
+          <div class="stat-label">F1 Score</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card animate-in delay-3">
+          <div class="stat-icon"><i class="bi bi-soundwave"></i></div>
+          <div class="stat-value"><span data-countup="{{ n_features }}" data-suffix="">0</span></div>
+          <div class="stat-label">Voice Biomarkers</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY NEUROVOICE ================= -->
+<section class="nv-section">
+  <div class="container">
+    <div class="section-eyebrow">Why NeuroVoice</div>
+    <h2 class="section-title">Screening built on real clinical research</h2>
+    <p class="section-sub">Every feature and design choice traces back to published Parkinson's voice-biomarker literature — this isn't a black box.</p>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="glass-card feature-card">
+          <div class="f-icon"><i class="bi bi-shield-check"></i></div>
+          <h5>Non-Invasive Screening</h5>
+          <p>No blood draws, no imaging — just 22 acoustic measurements from sustained vowel phonation, the same biomarkers used in peer-reviewed PD research.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card feature-card">
+          <div class="f-icon"><i class="bi bi-lightning-charge"></i></div>
+          <h5>Instant Results</h5>
+          <p>Get a prediction, confidence score, and full recommendation panel in under a second — no waiting rooms, no lab turnaround.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card feature-card">
+          <div class="f-icon"><i class="bi bi-heart-pulse"></i></div>
+          <h5>Actionable Guidance</h5>
+          <p>Beyond a label: risk-tiered doctor, diet, exercise, medication, and mental-wellness recommendations tailored to your result.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card feature-card">
+          <div class="f-icon"><i class="bi bi-bar-chart-line"></i></div>
+          <h5>Transparent Model</h5>
+          <p>See exactly which voice features drove the prediction via live feature-importance charts — full explainability, no mystery.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card feature-card">
+          <div class="f-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+          <h5>Downloadable Reports</h5>
+          <p>Export a professionally formatted PDF report of any screening — ready to bring to a doctor's appointment.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="glass-card feature-card">
+          <div class="f-icon"><i class="bi bi-clock-history"></i></div>
+          <h5>History Tracking</h5>
+          <p>Every screening is logged so trends can be reviewed over time via the admin dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="nv-section-sm">
+  <div class="container">
+    <div class="glass-card p-5 text-center position-relative overflow-hidden" style="background: var(--gradient-accent); border:none;">
+      <h2 class="mb-3" style="color:#fff;">Ready to check your voice biomarkers?</h2>
+      <p class="mb-4" style="color:#DCF3EF; max-width:520px; margin-inline:auto;">Takes under two minutes. Use a live sample subject if you don't have voice-measurement data on hand.</p>
+      <a href="{{ url_for('main.predict_page') }}" class="btn btn-light nv-btn-lg fw-bold" style="border-radius:10px; color: var(--teal-900);">
+        <i class="bi bi-arrow-right-circle me-2"></i>Launch Screening Tool
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
