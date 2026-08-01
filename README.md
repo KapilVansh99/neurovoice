@@ -4,8 +4,8 @@ A production-styled healthcare AI web application that screens for Parkinson's
 Disease risk from voice biomarkers and delivers risk-tiered lifestyle, diet,
 exercise, medication, and medical-guidance recommendations.
 
-Built with **Flask + Scikit-learn** on the backend and a **Bootstrap 5**
-glassmorphism/dark-mode frontend, with **Chart.js** visualizations and
+Built with **Flask + Scikit-learn** on the backend and a **Tailwind CSS**
+neon/glassmorphism frontend, with **Chart.js** visualizations and
 **ReportLab** PDF report generation.
 
 ---
@@ -27,7 +27,7 @@ glassmorphism/dark-mode frontend, with **Chart.js** visualizations and
   ReportLab (no external service required)
 - **Admin dashboard** — prediction history, aggregate stats, CSV export
 - **Dark/light mode toggle** — persisted via localStorage
-- **Fully responsive** — mobile-first Bootstrap 5 layout
+- **Fully responsive** — mobile-first Tailwind CSS layout
 - **About / How It Works / FAQ / Contact** informational pages
 
 ---

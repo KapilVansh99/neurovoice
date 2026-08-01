@@ -2,87 +2,51 @@
 {% block title %}How It Works — NeuroVoice{% endblock %}
 
 {% block content %}
-<section class="nv-hero" style="padding: 5rem 0 4rem;">
-  <div class="container position-relative">
-    <div class="nv-hero-eyebrow animate-in"><i class="bi bi-diagram-3"></i> The Pipeline</div>
-    <h1 class="animate-in delay-1" style="font-size: clamp(2rem, 3.4vw, 2.9rem);">From voice signal to recommendation</h1>
-    <p class="lead animate-in delay-2">Five stages, fully explainable end to end.</p>
+<div class="px-6 md:px-10 py-8 max-w-6xl mx-auto">
+  <div class="mb-10">
+    <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-secondary">The Pipeline</span>
+    <h1 class="font-display font-bold text-2xl md:text-3xl text-white mt-2">From Voice Signal to Recommendation</h1>
+    <p class="text-txt-muted mt-3 max-w-2xl">Five stages, fully explainable end to end.</p>
   </div>
-</section>
 
-<section class="nv-section">
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-8">
-
-        <div class="timeline-step">
-          <div class="d-flex flex-column align-items-center">
-            <div class="timeline-num">1</div>
-            <div class="timeline-line"></div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-8 space-y-4">
+      {% set steps = [
+        ('mic', 'Voice Measurement Capture', '22 acoustic biomarkers are extracted from a sustained vowel phonation recording: fundamental frequency (Fo, Fhi, Flo), jitter and shimmer variants, noise ratios (NHR, HNR), and nonlinear dynamical measures (RPDE, DFA, spread1/2, D2, PPE).'),
+        ('tune', 'Preprocessing & Scaling', 'Raw measurements are standardized (zero mean, unit variance) using the same scaler fitted during training, ensuring the model sees inputs in the distribution it was trained on.'),
+        ('psychology', 'Model Inference', 'A trained Random Forest classifier (selected from Random Forest, SVM, and Logistic Regression during development) outputs a probability that the voice pattern is associated with Parkinson\'s Disease.'),
+        ('signpost', 'Risk-Tier Mapping', 'The probability score is mapped to Low (<35%), Moderate (35-65%), or High (>=65%) risk, each triggering a distinct set of recommendations.'),
+        ('clinical_notes', 'Recommendation & Report', 'Doctor, diet, exercise, medication, mental-wellness, and lifestyle guidance is generated for the risk tier, rendered live in the browser, and available as a downloadable PDF report.'),
+      ] %}
+      {% for icon, title, desc in steps %}
+      <div class="flex gap-4">
+        <div class="flex flex-col items-center">
+          <div class="w-11 h-11 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
+            <span class="material-symbols-outlined text-[20px]">{{ icon }}</span>
           </div>
-          <div class="glass-card p-4 flex-fill">
-            <h5><i class="bi bi-mic me-2" style="color:var(--teal-500);"></i>Voice Measurement Capture</h5>
-            <p class="mb-0">22 acoustic biomarkers are extracted from a sustained vowel phonation recording: fundamental frequency (Fo, Fhi, Flo), jitter and shimmer variants, noise ratios (NHR, HNR), and nonlinear dynamical measures (RPDE, DFA, spread1/2, D2, PPE).</p>
-          </div>
+          {% if not loop.last %}<div class="w-px flex-1 bg-border-soft my-2"></div>{% endif %}
         </div>
-
-        <div class="timeline-step">
-          <div class="d-flex flex-column align-items-center">
-            <div class="timeline-num">2</div>
-            <div class="timeline-line"></div>
-          </div>
-          <div class="glass-card p-4 flex-fill">
-            <h5><i class="bi bi-sliders me-2" style="color:var(--teal-500);"></i>Preprocessing & Scaling</h5>
-            <p class="mb-0">Raw measurements are standardized (zero mean, unit variance) using the same scaler that was fit during training, ensuring the model sees inputs in the distribution it was trained on.</p>
-          </div>
+        <div class="glass rounded-xl p-5 flex-1 {% if not loop.last %}mb-2{% endif %}">
+          <h3 class="font-display font-semibold text-white mb-1.5">{{ title }}</h3>
+          <p class="text-txt-muted text-sm leading-relaxed">{{ desc }}</p>
         </div>
-
-        <div class="timeline-step">
-          <div class="d-flex flex-column align-items-center">
-            <div class="timeline-num">3</div>
-            <div class="timeline-line"></div>
-          </div>
-          <div class="glass-card p-4 flex-fill">
-            <h5><i class="bi bi-cpu me-2" style="color:var(--teal-500);"></i>Model Inference</h5>
-            <p class="mb-0">A trained Random Forest classifier (selected from Random Forest, SVM, and Logistic Regression during development) outputs a probability that the voice pattern is associated with Parkinson's Disease.</p>
-          </div>
-        </div>
-
-        <div class="timeline-step">
-          <div class="d-flex flex-column align-items-center">
-            <div class="timeline-num">4</div>
-            <div class="timeline-line"></div>
-          </div>
-          <div class="glass-card p-4 flex-fill">
-            <h5><i class="bi bi-signpost-split me-2" style="color:var(--teal-500);"></i>Risk-Tier Mapping</h5>
-            <p class="mb-0">The probability score is mapped to Low (&lt;35%), Moderate (35–65%), or High (&ge;65%) risk, each triggering a distinct set of recommendations.</p>
-          </div>
-        </div>
-
-        <div class="timeline-step" style="margin-bottom:0;">
-          <div class="d-flex flex-column align-items-center">
-            <div class="timeline-num">5</div>
-          </div>
-          <div class="glass-card p-4 flex-fill">
-            <h5><i class="bi bi-clipboard2-pulse me-2" style="color:var(--teal-500);"></i>Recommendation & Report</h5>
-            <p class="mb-0">Doctor, diet, exercise, medication, mental-wellness, and lifestyle guidance is generated for the risk tier, rendered live in the browser, and available as a downloadable PDF report.</p>
-          </div>
-        </div>
-
       </div>
+      {% endfor %}
+    </div>
 
-      <div class="col-lg-4">
-        <div class="glass-card p-4" style="position:sticky; top:96px;">
-          <h6 class="mb-3" style="color:var(--teal-500); text-transform:uppercase; font-size:.8rem; letter-spacing:.05em; font-weight:700;">All {{ features|length }} Input Features</h6>
-          <div class="d-flex flex-wrap gap-2">
-            {% for f in features %}
-            <span class="badge-soft" style="font-family: monospace; font-size:.72rem;">{{ f }}</span>
-            {% endfor %}
-          </div>
-          <a href="{{ url_for('main.predict_page') }}" class="btn nv-btn-primary w-100 mt-4"><i class="bi bi-play-fill me-1"></i>Try It Now</a>
+    <div class="lg:col-span-4">
+      <div class="glass rounded-xl p-6 lg:sticky lg:top-6">
+        <h3 class="font-mono text-[11px] uppercase tracking-widest text-secondary mb-4">All {{ features|length }} Input Features</h3>
+        <div class="flex flex-wrap gap-1.5">
+          {% for f in features %}
+          <span class="px-2 py-1 rounded bg-surface-2 text-txt-muted font-mono text-[10px]">{{ f }}</span>
+          {% endfor %}
         </div>
+        <a href="{{ url_for('main.predict_page') }}" class="mt-5 w-full bg-primary text-white font-mono text-xs uppercase tracking-widest py-3 rounded-lg shadow-neon-primary hover:brightness-110 transition flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[17px]">play_arrow</span>Try It Now
+        </a>
       </div>
     </div>
   </div>
-</section>
+</div>
 {% endblock %}

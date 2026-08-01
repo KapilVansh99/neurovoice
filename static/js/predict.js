@@ -1,29 +1,29 @@
 /* ==========================================================================
-   NeuroVoice — predict.js
-   Renders the grouped voice-feature form, handles sample loading, runs
-   client-side validation, calls /api/predict, and renders the full result
-   panel (risk pill, confidence gauge, recommendation cards, PDF download).
+   NeuroVoice — predict.js (neon/Tailwind rebuild)
+   Same functional pipeline as before: render grouped 22-field form, load
+   sample subjects, validate, POST /api/predict, render results + charts,
+   POST /api/report for PDF download. All backend endpoints unchanged.
    ========================================================================== */
 
 const FEATURE_META = {
-  "MDVP:Fo(Hz)":       { group: "Fundamental Frequency", label: "Fo — Average Pitch",  tip: "Average vocal fundamental frequency across the recording." },
-  "MDVP:Fhi(Hz)":      { group: "Fundamental Frequency", label: "Fhi — Max Pitch",      tip: "Maximum vocal fundamental frequency." },
-  "MDVP:Flo(Hz)":      { group: "Fundamental Frequency", label: "Flo — Min Pitch",      tip: "Minimum vocal fundamental frequency." },
-  "MDVP:Jitter(%)":    { group: "Jitter (Pitch Stability)", label: "Jitter %",          tip: "Percent cycle-to-cycle variation in fundamental frequency." },
-  "MDVP:Jitter(Abs)":  { group: "Jitter (Pitch Stability)", label: "Jitter (Abs)",      tip: "Absolute cycle-to-cycle variation in fundamental frequency, in seconds." },
-  "MDVP:RAP":          { group: "Jitter (Pitch Stability)", label: "RAP",               tip: "Relative Average Perturbation — short-term pitch variation." },
-  "MDVP:PPQ":          { group: "Jitter (Pitch Stability)", label: "PPQ",               tip: "Five-point Period Perturbation Quotient." },
-  "Jitter:DDP":        { group: "Jitter (Pitch Stability)", label: "DDP",               tip: "Average absolute difference of differences between consecutive periods." },
-  "MDVP:Shimmer":      { group: "Shimmer (Amplitude Stability)", label: "Shimmer",       tip: "Cycle-to-cycle variation in amplitude." },
-  "MDVP:Shimmer(dB)":  { group: "Shimmer (Amplitude Stability)", label: "Shimmer (dB)",  tip: "Amplitude variation expressed in decibels." },
-  "Shimmer:APQ3":      { group: "Shimmer (Amplitude Stability)", label: "APQ3",          tip: "Three-point Amplitude Perturbation Quotient." },
-  "Shimmer:APQ5":      { group: "Shimmer (Amplitude Stability)", label: "APQ5",          tip: "Five-point Amplitude Perturbation Quotient." },
-  "MDVP:APQ":          { group: "Shimmer (Amplitude Stability)", label: "APQ",           tip: "11-point Amplitude Perturbation Quotient." },
-  "Shimmer:DDA":       { group: "Shimmer (Amplitude Stability)", label: "DDA",           tip: "Average absolute difference between consecutive amplitude differences." },
-  "NHR":               { group: "Noise Ratios", label: "NHR",  tip: "Noise-to-Harmonics Ratio — breathiness indicator." },
-  "HNR":               { group: "Noise Ratios", label: "HNR",  tip: "Harmonics-to-Noise Ratio — voice clarity indicator." },
-  "RPDE":              { group: "Nonlinear Dynamics", label: "RPDE",     tip: "Recurrence Period Density Entropy — measures voice signal complexity." },
-  "DFA":                { group: "Nonlinear Dynamics", label: "DFA",     tip: "Detrended Fluctuation Analysis — fractal scaling of the voice signal." },
+  "MDVP:Fo(Hz)":       { group: "Fundamental Frequency", label: "Fo — Avg Pitch",  tip: "Average vocal fundamental frequency across the recording." },
+  "MDVP:Fhi(Hz)":      { group: "Fundamental Frequency", label: "Fhi — Max Pitch", tip: "Maximum vocal fundamental frequency." },
+  "MDVP:Flo(Hz)":      { group: "Fundamental Frequency", label: "Flo — Min Pitch", tip: "Minimum vocal fundamental frequency." },
+  "MDVP:Jitter(%)":    { group: "Jitter (Pitch Stability)", label: "Jitter %",     tip: "Percent cycle-to-cycle variation in fundamental frequency." },
+  "MDVP:Jitter(Abs)":  { group: "Jitter (Pitch Stability)", label: "Jitter (Abs)", tip: "Absolute cycle-to-cycle variation in fundamental frequency, seconds." },
+  "MDVP:RAP":          { group: "Jitter (Pitch Stability)", label: "RAP",          tip: "Relative Average Perturbation — short-term pitch variation." },
+  "MDVP:PPQ":          { group: "Jitter (Pitch Stability)", label: "PPQ",          tip: "Five-point Period Perturbation Quotient." },
+  "Jitter:DDP":        { group: "Jitter (Pitch Stability)", label: "DDP",          tip: "Average absolute difference of differences between consecutive periods." },
+  "MDVP:Shimmer":      { group: "Shimmer (Amplitude Stability)", label: "Shimmer",      tip: "Cycle-to-cycle variation in amplitude." },
+  "MDVP:Shimmer(dB)":  { group: "Shimmer (Amplitude Stability)", label: "Shimmer (dB)", tip: "Amplitude variation expressed in decibels." },
+  "Shimmer:APQ3":      { group: "Shimmer (Amplitude Stability)", label: "APQ3",         tip: "Three-point Amplitude Perturbation Quotient." },
+  "Shimmer:APQ5":      { group: "Shimmer (Amplitude Stability)", label: "APQ5",         tip: "Five-point Amplitude Perturbation Quotient." },
+  "MDVP:APQ":          { group: "Shimmer (Amplitude Stability)", label: "APQ",          tip: "11-point Amplitude Perturbation Quotient." },
+  "Shimmer:DDA":       { group: "Shimmer (Amplitude Stability)", label: "DDA",          tip: "Average absolute difference between consecutive amplitude differences." },
+  "NHR":               { group: "Noise Ratios", label: "NHR", tip: "Noise-to-Harmonics Ratio — breathiness indicator." },
+  "HNR":               { group: "Noise Ratios", label: "HNR", tip: "Harmonics-to-Noise Ratio — voice clarity indicator." },
+  "RPDE":              { group: "Nonlinear Dynamics", label: "RPDE",     tip: "Recurrence Period Density Entropy — voice signal complexity." },
+  "DFA":                { group: "Nonlinear Dynamics", label: "DFA",     tip: "Detrended Fluctuation Analysis — fractal scaling of the signal." },
   "spread1":            { group: "Nonlinear Dynamics", label: "Spread1", tip: "Nonlinear measure of fundamental frequency variation." },
   "spread2":            { group: "Nonlinear Dynamics", label: "Spread2", tip: "Second nonlinear measure of fundamental frequency variation." },
   "D2":                 { group: "Nonlinear Dynamics", label: "D2",      tip: "Correlation dimension — nonlinear dynamical complexity." },
@@ -32,24 +32,25 @@ const FEATURE_META = {
 
 const GROUP_ORDER = ["Fundamental Frequency", "Jitter (Pitch Stability)", "Shimmer (Amplitude Stability)", "Noise Ratios", "Nonlinear Dynamics"];
 const GROUP_ICONS = {
-  "Fundamental Frequency": "bi-music-note-beamed",
-  "Jitter (Pitch Stability)": "bi-activity",
-  "Shimmer (Amplitude Stability)": "bi-soundwave",
-  "Noise Ratios": "bi-broadcast",
-  "Nonlinear Dynamics": "bi-graph-up",
+  "Fundamental Frequency": "music_note",
+  "Jitter (Pitch Stability)": "monitoring",
+  "Shimmer (Amplitude Stability)": "graphic_eq",
+  "Noise Ratios": "sensors",
+  "Nonlinear Dynamics": "scatter_plot",
 };
 
 const REC_META = {
-  doctor:          { title: "Doctor / Medical Guidance", icon: "bi-hospital", color: "#2E8B85" },
-  diet:            { title: "Diet & Nutrition",          icon: "bi-apple",    color: "#E8A33D" },
-  exercise:        { title: "Exercise & Physiotherapy",  icon: "bi-heart-pulse", color: "#34C38F" },
-  medication:      { title: "Medication Reminders",      icon: "bi-capsule",  color: "#6C7FE8" },
-  mental_wellness: { title: "Mental Wellness",            icon: "bi-emoji-smile", color: "#E86C9E" },
-  lifestyle:       { title: "General Lifestyle Tips",     icon: "bi-sun",      color: "#6FC2BA" },
+  doctor:          { title: "Doctor / Medical Guidance", icon: "stethoscope", color: "#00F2FF" },
+  diet:            { title: "Diet & Nutrition",          icon: "nutrition",   color: "#FFC93C" },
+  exercise:        { title: "Exercise & Physiotherapy",  icon: "fitness_center", color: "#2CFFB0" },
+  medication:      { title: "Medication Reminders",      icon: "medication",  color: "#B18CFF" },
+  mental_wellness: { title: "Mental Wellness",            icon: "self_improvement", color: "#FF80C8" },
+  lifestyle:       { title: "General Lifestyle Tips",     icon: "wb_sunny",    color: "#00F2FF" },
 };
 
-let importanceChartInstance = null;
-let lastResult = null; // stored for PDF download
+const RISK_COLOR = { Low: "#2CFFB0", Moderate: "#FFC93C", High: "#FF3B5C" };
+
+let lastResult = null;
 
 document.addEventListener("DOMContentLoaded", () => {
   renderFieldGroups();
@@ -58,9 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("predictForm").addEventListener("submit", handleSubmit);
   document.getElementById("clearBtn").addEventListener("click", clearForm);
-
-  // Enable Bootstrap tooltips (guarded — see initTooltips())
-  initTooltips();
 });
 
 function renderFieldGroups() {
@@ -76,42 +74,34 @@ function renderFieldGroups() {
 
   container.innerHTML = groups.map((groupName) => {
     const fields = byGroup[groupName];
-    const icon = GROUP_ICONS[groupName] || "bi-sliders";
+    const icon = GROUP_ICONS[groupName] || "tune";
     return `
-      <div class="glass-card field-card">
-        <h6><i class="bi ${icon} me-1"></i>${groupName}</h6>
-        <div class="row g-3">
+      <div class="glass rounded-xl p-5">
+        <h3 class="font-mono text-[11px] uppercase tracking-widest text-secondary mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">${icon}</span>${groupName}
+        </h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
           ${fields.map((f) => `
-            <div class="col-md-6 col-lg-4">
-              <label class="form-label-nv">
-                ${f.label}
-                <i class="bi bi-info-circle tip-icon" data-bs-toggle="tooltip" data-bs-placement="top" title="${f.tip}"></i>
+            <div>
+              <label class="font-mono text-[10px] uppercase tracking-wide text-txt-muted mb-1.5 flex items-center gap-1" title="${f.tip}">
+                ${f.label}<span class="material-symbols-outlined text-[13px] text-txt-faint cursor-help">info</span>
               </label>
-              <input type="number" step="any" class="form-control form-control-nv" name="${f.name}" placeholder="e.g. 0.00" required>
-              <div class="invalid-feedback" style="font-size:.72rem;">Required numeric value</div>
+              <input type="number" step="any" name="${f.name}" placeholder="0.00"
+                     class="feature-input w-full bg-surface-2 border border-border-soft focus:border-primary rounded-lg px-3 py-2 text-sm font-mono text-txt outline-none transition">
             </div>
           `).join("")}
         </div>
       </div>
     `;
   }).join("");
-
-  // Re-init tooltips after render (guarded: Bootstrap JS may still be loading)
-  initTooltips(container);
-}
-
-function initTooltips(scope = document) {
-  if (typeof bootstrap === "undefined" || !bootstrap.Tooltip) return;
-  scope.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
-    if (!bootstrap.Tooltip.getInstance(el)) new bootstrap.Tooltip(el);
-  });
 }
 
 function renderSampleChips() {
   const container = document.getElementById("sampleChips");
   container.innerHTML = window.NV_SAMPLES.map((s, i) => `
-    <button type="button" class="sample-chip" data-index="${i}">
-      <i class="bi bi-play-fill me-1"></i>${s.name} (${s.status === 1 ? "PD-labeled" : "Healthy-labeled"})
+    <button type="button" data-index="${i}"
+      class="sample-chip px-3.5 py-1.5 rounded-full glass-soft text-txt-muted font-mono text-[11px] uppercase tracking-wide hover:text-primary hover:border-primary/40 transition flex items-center gap-1">
+      <span class="material-symbols-outlined text-[13px]">play_arrow</span>${s.name} (${s.status === 1 ? "PD" : "Healthy"})
     </button>
   `).join("");
 
@@ -131,32 +121,30 @@ function renderSampleChips() {
 function clearForm() {
   document.getElementById("predictForm").reset();
   document.getElementById("patientId").value = "";
-  document.querySelectorAll(".form-control-nv").forEach((el) => el.classList.remove("is-invalid"));
+  document.querySelectorAll(".feature-input").forEach((el) => el.classList.remove("border-risk-high"));
   showToast("Form cleared", "info");
 }
 
 async function handleSubmit(e) {
   e.preventDefault();
-  const form = e.target;
-  const inputs = form.querySelectorAll("input[name]");
+  const inputs = document.querySelectorAll(".feature-input");
   let valid = true;
   const payload = {};
 
   inputs.forEach((input) => {
     const val = input.value.trim();
     if (val === "" || isNaN(parseFloat(val))) {
-      input.classList.add("is-invalid");
+      input.classList.add("border-risk-high");
       valid = false;
     } else {
-      input.classList.remove("is-invalid");
+      input.classList.remove("border-risk-high");
       payload[input.name] = parseFloat(val);
     }
   });
 
   if (!valid) {
     showToast("Please fill in all fields with valid numbers.", "error");
-    const firstInvalid = form.querySelector(".is-invalid");
-    firstInvalid?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.querySelector(".border-risk-high")?.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
 
@@ -164,9 +152,9 @@ async function handleSubmit(e) {
   if (patientId) payload.patient_id = patientId;
 
   const btn = document.getElementById("submitBtn");
-  const originalHtml = btn.innerHTML;
+  const original = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = `<span class="nv-loader me-2"></span>Analyzing voice pattern…`;
+  btn.innerHTML = `<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>Analyzing…`;
 
   try {
     const res = await fetch("/api/predict", {
@@ -188,70 +176,67 @@ async function handleSubmit(e) {
     showToast("Network error — could not reach the prediction server.", "error");
   } finally {
     btn.disabled = false;
-    btn.innerHTML = originalHtml;
+    btn.innerHTML = original;
   }
 }
 
 function renderResult(data) {
-  document.getElementById("resultEmpty").classList.add("d-none");
+  document.getElementById("resultEmpty").classList.add("hidden");
   const content = document.getElementById("resultContent");
-  content.classList.remove("d-none");
-
-  const riskColor = { Low: "#34C38F", Moderate: "#F1A93B", High: "#F0654B" }[data.risk_tier];
+  content.classList.remove("hidden");
+  const riskColor = RISK_COLOR[data.risk_tier];
 
   content.innerHTML = `
-    <div class="d-flex justify-content-between align-items-start mb-3">
-      <div>
-        <span class="risk-pill ${data.risk_tier}"><i class="bi bi-shield-fill-exclamation"></i>${data.risk_tier} Risk</span>
-        <h5 class="mt-2 mb-0">${data.prediction_label}</h5>
-        <small style="color:var(--text-muted); font-size:.78rem;">Subject: ${data.patient_id} · via ${data.model_used}</small>
-      </div>
+    <div class="flex items-center gap-2 mb-1">
+      <span class="w-2 h-2 rounded-full" style="background:${riskColor}; box-shadow:0 0 8px ${riskColor}"></span>
+      <span class="font-mono text-[11px] uppercase tracking-widest" style="color:${riskColor}">${data.risk_tier} Risk</span>
+    </div>
+    <h4 class="font-display font-semibold text-white text-lg mb-1">${data.prediction_label}</h4>
+    <p class="text-txt-faint text-[11px] font-mono mb-4">SUBJECT: ${data.patient_id} · MODEL: ${data.model_used}</p>
+
+    <div class="flex flex-col items-center py-2">
+      <canvas id="gaugeChart" width="220" height="130"></canvas>
+      <div class="font-display font-bold text-3xl -mt-8" style="color:${riskColor}">${data.probability_percent}%</div>
+      <p class="text-txt-faint text-[10px] font-mono uppercase mt-1">Probability of PD-Associated Pattern</p>
     </div>
 
-    <div class="text-center my-3">
-      <canvas id="gaugeChart" width="220" height="140"></canvas>
-      <div style="font-family: var(--font-display); font-size: 1.9rem; font-weight:700; margin-top:-2.6rem; color:${riskColor};">
-        ${data.probability_percent}%
-      </div>
-      <small style="color:var(--text-muted);">Probability of Parkinson's-associated pattern</small>
+    <div class="flex gap-2 my-5">
+      <button id="downloadPdfBtn" class="flex-1 px-4 py-3 bg-primary text-white font-mono text-xs uppercase tracking-widest rounded-lg shadow-neon-primary hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[17px]">description</span>Download PDF
+      </button>
+      <button id="printBtn" class="px-4 py-3 glass-soft rounded-lg text-txt-muted hover:text-txt transition">
+        <span class="material-symbols-outlined text-[17px]">print</span>
+      </button>
     </div>
 
-    <div class="d-flex gap-2 mb-4">
-      <button class="btn nv-btn-primary flex-fill" id="downloadPdfBtn"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF Report</button>
-      <button class="btn nv-btn-outline" id="printBtn" title="Print"><i class="bi bi-printer"></i></button>
-    </div>
+    <div id="recCards" class="space-y-3"></div>
 
-    <div id="recCards"></div>
-
-    <div class="mt-3 p-3" style="background: rgba(241,169,59,0.08); border: 1px solid rgba(241,169,59,0.25); border-radius: 12px;">
-      <small style="color: var(--text-secondary); font-size: .76rem; line-height:1.5;">
-        <i class="bi bi-exclamation-triangle me-1" style="color:#E8A33D;"></i>
-        ${data.precautions[0]}
-      </small>
+    <div class="mt-4 p-4 rounded-lg bg-risk-mod/10 border border-risk-mod/25">
+      <p class="text-[11px] text-txt-muted leading-relaxed flex gap-2">
+        <span class="material-symbols-outlined text-[16px] text-risk-mod shrink-0">warning</span>${data.precautions[0]}
+      </p>
     </div>
   `;
 
-  // Recommendation cards
-  const recContainer = document.getElementById("recCards");
-  recContainer.innerHTML = Object.keys(REC_META).map((key) => {
+  document.getElementById("recCards").innerHTML = Object.keys(REC_META).map((key) => {
     const meta = REC_META[key];
     const items = data[key] || [];
     return `
-      <div class="glass-card rec-card d-flex gap-3">
-        <div class="rec-icon" style="background:${meta.color};"><i class="bi ${meta.icon}"></i></div>
-        <div class="flex-fill">
-          <h6>${meta.title}</h6>
-          <ul>${items.map((it) => `<li>${it}</li>`).join("")}</ul>
+      <div class="glass-soft rounded-lg p-4 flex gap-3">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:${meta.color}22; color:${meta.color};">
+          <span class="material-symbols-outlined text-[18px]">${meta.icon}</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h5 class="font-display text-sm font-semibold text-white mb-1.5">${meta.title}</h5>
+          <ul class="space-y-1">${items.map((it) => `<li class="text-xs text-txt-muted leading-relaxed">• ${it}</li>`).join("")}</ul>
         </div>
       </div>
     `;
   }).join("");
 
   drawGauge(data.probability_percent, riskColor);
-
   document.getElementById("downloadPdfBtn").addEventListener("click", downloadPdf);
   document.getElementById("printBtn").addEventListener("click", () => window.print());
-
   document.getElementById("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -263,7 +248,7 @@ function drawGauge(percent, color) {
     data: {
       datasets: [{
         data: [percent, 100 - percent],
-        backgroundColor: [color, "rgba(127,127,127,0.15)"],
+        backgroundColor: [color, "rgba(255,255,255,0.06)"],
         borderWidth: 0,
         circumference: 180,
         rotation: 270,
@@ -283,7 +268,7 @@ async function downloadPdf() {
   const btn = document.getElementById("downloadPdfBtn");
   const original = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = `<span class="nv-loader me-2"></span>Generating…`;
+  btn.innerHTML = `<span class="material-symbols-outlined text-[17px] animate-spin">progress_activity</span>Generating…`;
 
   try {
     const res = await fetch("/api/report", {
@@ -318,15 +303,14 @@ async function loadFeatureImportance() {
     const labels = Object.keys(data);
     const values = Object.values(data);
 
-    const ctx = document.getElementById("importanceChart");
-    importanceChartInstance = new Chart(ctx, {
+    new Chart(document.getElementById("importanceChart"), {
       type: "bar",
       data: {
         labels,
         datasets: [{
           data: values,
-          backgroundColor: "#2E8B85",
-          borderRadius: 4,
+          backgroundColor: "#00F2FF",
+          borderRadius: 3,
         }],
       },
       options: {
@@ -334,8 +318,8 @@ async function loadFeatureImportance() {
         responsive: true,
         plugins: { legend: { display: false } },
         scales: {
-          x: { grid: { color: "rgba(127,127,127,0.12)" }, ticks: { color: "#9FC2BD", font: { size: 10 } } },
-          y: { grid: { display: false }, ticks: { color: "#9FC2BD", font: { size: 10 } } },
+          x: { grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#635F73", font: { size: 10 } } },
+          y: { grid: { display: false }, ticks: { color: "#9C99AE", font: { size: 10, family: "JetBrains Mono" } } },
         },
       },
     });

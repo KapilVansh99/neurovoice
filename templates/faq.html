@@ -2,62 +2,34 @@
 {% block title %}FAQ — NeuroVoice{% endblock %}
 
 {% block content %}
-<section class="nv-hero" style="padding: 5rem 0 4rem;">
-  <div class="container position-relative">
-    <div class="nv-hero-eyebrow animate-in"><i class="bi bi-question-circle"></i> Frequently Asked Questions</div>
-    <h1 class="animate-in delay-1" style="font-size: clamp(2rem, 3.4vw, 2.9rem);">Everything you might want to know</h1>
+<div class="px-6 md:px-10 py-8 max-w-4xl mx-auto">
+  <div class="mb-10">
+    <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-secondary">Frequently Asked Questions</span>
+    <h1 class="font-display font-bold text-2xl md:text-3xl text-white mt-2">Everything You Might Want to Know</h1>
   </div>
-</section>
 
-<section class="nv-section">
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-9 mx-auto">
-        <div class="glass-card p-4 p-md-5">
-
-          <div class="faq-item open">
-            <div class="faq-question">Is this a real medical diagnosis tool? <i class="bi bi-chevron-down faq-chevron"></i></div>
-            <div class="faq-answer">No. NeuroVoice is an academic screening prototype built for demonstration purposes. It analyzes voice biomarkers and provides a risk estimate, but it cannot replace a clinical diagnosis from a qualified neurologist, which typically involves physical examination, medical history, and often imaging.</div>
-          </div>
-
-          <div class="faq-item">
-            <div class="faq-question">What data does the model use? <i class="bi bi-chevron-down faq-chevron"></i></div>
-            <div class="faq-answer">22 acoustic biomarkers extracted from sustained vowel phonation: fundamental frequency measures, jitter (pitch stability), shimmer (amplitude stability), noise ratios, and nonlinear dynamical measures like RPDE, DFA, and PPE — the same feature set used in the widely-cited UCI Parkinson's voice dataset.</div>
-          </div>
-
-          <div class="faq-item">
-            <div class="faq-question">How accurate is the model? <i class="bi bi-chevron-down faq-chevron"></i></div>
-            <div class="faq-answer">The selected Random Forest model achieves roughly 90% accuracy and a 93% F1-score on held-out test data — comparable to published academic results on this feature set. See the About page for full metrics.</div>
-          </div>
-
-          <div class="faq-item">
-            <div class="faq-question">What do the risk tiers mean? <i class="bi bi-chevron-down faq-chevron"></i></div>
-            <div class="faq-answer">Low risk (&lt;35% probability) suggests preventive habits are sufficient. Moderate risk (35–65%) suggests a general-physician consult and symptom tracking. High risk (&ge;65%) suggests prompt neurologist referral. Every tier includes a reminder that this is a screening aid, not a diagnosis.</div>
-          </div>
-
-          <div class="faq-item">
-            <div class="faq-question">Can I download my results? <i class="bi bi-chevron-down faq-chevron"></i></div>
-            <div class="faq-answer">Yes — after running a screening, click "Download PDF Report" to get a professionally formatted report with your prediction, confidence score, risk tier, and full recommendation set, suitable to bring to a doctor's appointment.</div>
-          </div>
-
-          <div class="faq-item">
-            <div class="faq-question">Is my data stored anywhere? <i class="bi bi-chevron-down faq-chevron"></i></div>
-            <div class="faq-answer">Basic prediction metadata (a generated patient ID, timestamp, prediction, and risk tier — not your raw voice measurements) is logged locally for the admin dashboard's history and statistics view. No audio is ever recorded or stored by this prototype.</div>
-          </div>
-
-          <div class="faq-item">
-            <div class="faq-question">What machine learning model is used? <i class="bi bi-chevron-down faq-chevron"></i></div>
-            <div class="faq-answer">A Random Forest classifier, selected after comparing it against a Support Vector Machine and Logistic Regression during development. Random Forest was chosen for its top F1-score and stable cross-validation performance.</div>
-          </div>
-
-          <div class="faq-item">
-            <div class="faq-question">Can I try it without real voice data? <i class="bi bi-chevron-down faq-chevron"></i></div>
-            <div class="faq-answer">Yes — the Screening page includes "Load Sample Subject" buttons that auto-fill the form with real measurements from the test dataset, so you can try the full flow instantly.</div>
-          </div>
-
-        </div>
+  <div class="glass rounded-xl p-2 md:p-4">
+    {% set faqs = [
+      ('Is this a real medical diagnosis tool?', 'No. NeuroVoice is an academic screening prototype built for demonstration purposes. It analyzes voice biomarkers and provides a risk estimate, but it cannot replace a clinical diagnosis from a qualified neurologist, which typically involves physical examination, medical history, and often imaging.'),
+      ('What data does the model use?', '22 acoustic biomarkers extracted from sustained vowel phonation: fundamental frequency measures, jitter (pitch stability), shimmer (amplitude stability), noise ratios, and nonlinear dynamical measures like RPDE, DFA, and PPE — the same feature set used in the widely-cited UCI Parkinson\'s voice dataset.'),
+      ('How accurate is the model?', 'The selected Random Forest model achieves roughly 90% accuracy and a 93% F1-score on held-out test data — comparable to published academic results on this feature set. See the About page for full metrics.'),
+      ('What do the risk tiers mean?', 'Low risk (<35% probability) suggests preventive habits are sufficient. Moderate risk (35-65%) suggests a general-physician consult and symptom tracking. High risk (>=65%) suggests prompt neurologist referral. Every tier includes a reminder that this is a screening aid, not a diagnosis.'),
+      ('Can I download my results?', 'Yes — after running a screening, click "Download PDF Report" to get a professionally formatted report with your prediction, confidence score, risk tier, and full recommendation set, suitable to bring to a doctor\'s appointment.'),
+      ('Is my data stored anywhere?', 'Basic prediction metadata (a generated patient ID, timestamp, prediction, and risk tier — not your raw voice measurements) is logged locally for the admin dashboard\'s history and statistics view. No audio is ever recorded or stored by this prototype.'),
+      ('What machine learning model is used?', 'A Random Forest classifier, selected after comparing it against a Support Vector Machine and Logistic Regression during development. Random Forest was chosen for its top F1-score and stable cross-validation performance.'),
+      ('Can I try it without real voice data?', 'Yes — the Screening page includes "Load Sample Subject" buttons that auto-fill the form with real measurements from the test dataset, so you can try the full flow instantly.'),
+    ] %}
+    {% for q, a in faqs %}
+    <div class="faq-item {% if not loop.first %}border-t border-border-soft{% endif %}" data-open="{{ 'true' if loop.first else 'false' }}">
+      <button type="button" class="faq-question w-full flex items-center justify-between text-left px-4 py-5 text-white font-medium hover:text-primary transition">
+        {{ q }}
+        <span class="material-symbols-outlined faq-chevron text-txt-muted transition-transform" style="transform: rotate({{ '180deg' if loop.first else '0deg' }})">expand_more</span>
+      </button>
+      <div class="faq-answer overflow-hidden transition-all duration-300 px-4" style="max-height: {{ '400px' if loop.first else '0px' }};">
+        <p class="text-txt-muted text-sm leading-relaxed pb-5">{{ a }}</p>
       </div>
     </div>
+    {% endfor %}
   </div>
-</section>
+</div>
 {% endblock %}

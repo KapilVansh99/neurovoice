@@ -2,77 +2,60 @@
 {% block title %}Contact — NeuroVoice{% endblock %}
 
 {% block content %}
-<section class="nv-hero" style="padding: 5rem 0 4rem;">
-  <div class="container position-relative">
-    <div class="nv-hero-eyebrow animate-in"><i class="bi bi-envelope"></i> Get In Touch</div>
-    <h1 class="animate-in delay-1" style="font-size: clamp(2rem, 3.4vw, 2.9rem);">Questions, feedback, or collaboration?</h1>
-    <p class="lead animate-in delay-2">This is an academic project — the form below is a UI demonstration and isn't wired to a live mail server.</p>
+<div class="px-6 md:px-10 py-8 max-w-6xl mx-auto">
+  <div class="mb-10">
+    <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-secondary">Get In Touch</span>
+    <h1 class="font-display font-bold text-2xl md:text-3xl text-white mt-2">Questions, Feedback, or Collaboration?</h1>
+    <p class="text-txt-muted mt-3 max-w-2xl">This is an academic project — the form below is a UI demonstration and isn't wired to a live mail server.</p>
   </div>
-</section>
 
-<section class="nv-section">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-lg-7">
-        <div class="glass-card p-4 p-md-5">
-          <form id="contactForm">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label-nv">Full Name</label>
-                <input type="text" class="form-control form-control-nv" placeholder="Jane Doe" required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label-nv">Email Address</label>
-                <input type="email" class="form-control form-control-nv" placeholder="jane@example.com" required>
-              </div>
-              <div class="col-12">
-                <label class="form-label-nv">Subject</label>
-                <input type="text" class="form-control form-control-nv" placeholder="Project inquiry" required>
-              </div>
-              <div class="col-12">
-                <label class="form-label-nv">Message</label>
-                <textarea class="form-control form-control-nv" rows="5" placeholder="Tell us more…" required></textarea>
-              </div>
-              <div class="col-12">
-                <button type="submit" class="btn nv-btn-primary nv-btn-lg"><i class="bi bi-send me-2"></i>Send Message</button>
-              </div>
-            </div>
-          </form>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-7 glass rounded-xl p-6 md:p-8">
+      <form id="contactForm" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="font-mono text-[10px] uppercase tracking-widest text-txt-muted mb-1.5 block">Full Name</label>
+            <input type="text" required placeholder="Jane Doe" class="w-full bg-surface-2 border border-border-soft focus:border-primary rounded-lg px-4 py-2.5 text-sm text-txt outline-none transition">
+          </div>
+          <div>
+            <label class="font-mono text-[10px] uppercase tracking-widest text-txt-muted mb-1.5 block">Email Address</label>
+            <input type="email" required placeholder="jane@example.com" class="w-full bg-surface-2 border border-border-soft focus:border-primary rounded-lg px-4 py-2.5 text-sm text-txt outline-none transition">
+          </div>
+        </div>
+        <div>
+          <label class="font-mono text-[10px] uppercase tracking-widest text-txt-muted mb-1.5 block">Subject</label>
+          <input type="text" required placeholder="Project inquiry" class="w-full bg-surface-2 border border-border-soft focus:border-primary rounded-lg px-4 py-2.5 text-sm text-txt outline-none transition">
+        </div>
+        <div>
+          <label class="font-mono text-[10px] uppercase tracking-widest text-txt-muted mb-1.5 block">Message</label>
+          <textarea rows="5" required placeholder="Tell us more…" class="w-full bg-surface-2 border border-border-soft focus:border-primary rounded-lg px-4 py-2.5 text-sm text-txt outline-none transition resize-none"></textarea>
+        </div>
+        <button type="submit" class="px-8 py-3.5 bg-primary text-white font-mono text-xs uppercase tracking-widest rounded-lg shadow-neon-primary hover:brightness-110 active:scale-95 transition flex items-center gap-2">
+          <span class="material-symbols-outlined text-[17px]">send</span>Send Message
+        </button>
+      </form>
+    </div>
+
+    <div class="lg:col-span-5 space-y-4">
+      {% set cards = [
+        ('school', 'Project Type', 'Academic / Final Year Major Project'),
+        ('code', 'Source Code', 'Available as part of the project submission package.'),
+        ('shield', 'Disclaimer', 'NeuroVoice is a screening prototype, not a certified medical device.'),
+      ] %}
+      {% for icon, title, desc in cards %}
+      <div class="glass rounded-xl p-5 flex gap-4 items-start">
+        <div class="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[19px]">{{ icon }}</span>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold text-white text-sm mb-1">{{ title }}</h4>
+          <p class="text-txt-muted text-xs leading-relaxed">{{ desc }}</p>
         </div>
       </div>
-
-      <div class="col-lg-5">
-        <div class="glass-card p-4 mb-3">
-          <div class="d-flex gap-3 align-items-start">
-            <div class="stat-icon" style="margin-bottom:0;"><i class="bi bi-geo-alt"></i></div>
-            <div>
-              <h6 class="mb-1">Project Type</h6>
-              <p class="mb-0" style="font-size:.87rem;">Academic / Final Year Major Project</p>
-            </div>
-          </div>
-        </div>
-        <div class="glass-card p-4 mb-3">
-          <div class="d-flex gap-3 align-items-start">
-            <div class="stat-icon" style="margin-bottom:0;"><i class="bi bi-github"></i></div>
-            <div>
-              <h6 class="mb-1">Source Code</h6>
-              <p class="mb-0" style="font-size:.87rem;">Available as part of the project submission package.</p>
-            </div>
-          </div>
-        </div>
-        <div class="glass-card p-4">
-          <div class="d-flex gap-3 align-items-start">
-            <div class="stat-icon" style="margin-bottom:0;"><i class="bi bi-shield-check"></i></div>
-            <div>
-              <h6 class="mb-1">Disclaimer</h6>
-              <p class="mb-0" style="font-size:.87rem;">NeuroVoice is a screening prototype, not a certified medical device.</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      {% endfor %}
     </div>
   </div>
-</section>
+</div>
 {% endblock %}
 
 {% block extra_js %}

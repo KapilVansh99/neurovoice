@@ -2,121 +2,148 @@
 {% block title %}Admin Dashboard — NeuroVoice{% endblock %}
 
 {% block content %}
-<section class="nv-hero" style="padding: 4rem 0 3rem;">
-  <div class="container position-relative">
-    <div class="nv-hero-eyebrow animate-in"><i class="bi bi-speedometer2"></i> Admin Dashboard</div>
-    <h1 class="animate-in delay-1" style="font-size: clamp(1.8rem, 3vw, 2.6rem);">Prediction history & model stats</h1>
-    <p class="lead animate-in delay-2" style="max-width: 640px;">A live view into every screening run through NeuroVoice, plus the underlying model's benchmark performance.</p>
+<div class="px-6 md:px-10 py-8 max-w-7xl mx-auto">
+
+  <div class="mb-8">
+    <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-secondary">Admin Dashboard</span>
+    <h1 class="font-display font-bold text-2xl md:text-3xl text-white mt-2">Prediction History &amp; Model Stats</h1>
+    <p class="text-txt-muted mt-2 max-w-xl">A live view into every screening run through NeuroVoice, plus the underlying model's benchmark performance.</p>
   </div>
-</section>
 
-<section class="nv-section-sm">
-  <div class="container">
+  <!-- Stats row -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="glass rounded-xl p-5 border-l-2 border-l-secondary">
+      <span class="material-symbols-outlined text-secondary text-[20px]">clinical_notes</span>
+      <div class="font-display font-bold text-2xl text-white mt-3">{{ stats.total_predictions }}</div>
+      <div class="font-mono text-[10px] uppercase tracking-widest text-txt-muted mt-1">Total Screenings</div>
+    </div>
+    <div class="glass rounded-xl p-5 border-l-2 border-l-primary">
+      <span class="material-symbols-outlined text-primary text-[20px]">warning</span>
+      <div class="font-display font-bold text-2xl text-white mt-3">{{ stats.pd_flagged }}</div>
+      <div class="font-mono text-[10px] uppercase tracking-widest text-txt-muted mt-1">PD Indicators Flagged</div>
+    </div>
+    <div class="glass rounded-xl p-5 border-l-2 border-l-risk-high">
+      <span class="material-symbols-outlined text-risk-high text-[20px]">shield_with_heart</span>
+      <div class="font-display font-bold text-2xl text-white mt-3">{{ stats.high_risk_count }}</div>
+      <div class="font-mono text-[10px] uppercase tracking-widest text-txt-muted mt-1">High-Risk Cases</div>
+    </div>
+    <div class="glass rounded-xl p-5 border-l-2 border-l-risk-low">
+      <span class="material-symbols-outlined text-risk-low text-[20px]">percent</span>
+      <div class="font-display font-bold text-2xl text-white mt-3">{{ stats.avg_confidence }}%</div>
+      <div class="font-mono text-[10px] uppercase tracking-widest text-txt-muted mt-1">Avg. Confidence</div>
+    </div>
+  </div>
 
-    <!-- Stats row -->
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-lg-3">
-        <div class="stat-card">
-          <div class="stat-icon"><i class="bi bi-clipboard2-data"></i></div>
-          <div class="stat-value">{{ stats.total_predictions }}</div>
-          <div class="stat-label">Total Screenings</div>
-        </div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Recent predictions table -->
+    <div class="lg:col-span-8 glass rounded-xl p-6">
+      <div class="flex justify-between items-center mb-5 flex-wrap gap-2">
+        <h3 class="font-mono text-[11px] uppercase tracking-widest text-secondary flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">history</span>Recent Predictions
+        </h3>
+        <a href="{{ url_for('admin.export_csv') }}" class="px-4 py-2 glass-soft rounded-lg text-txt-muted hover:text-primary font-mono text-[11px] uppercase tracking-widest transition flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[15px]">download</span>Export CSV
+        </a>
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-card">
-          <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
-          <div class="stat-value">{{ stats.pd_flagged }}</div>
-          <div class="stat-label">PD Indicators Flagged</div>
-        </div>
+
+      {% if records %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-left font-mono text-xs">
+          <thead>
+            <tr class="text-txt-faint uppercase tracking-widest border-b border-border-soft">
+              <th class="pb-3 pr-4">ID</th><th class="pb-3 pr-4">Patient</th><th class="pb-3 pr-4">Timestamp (UTC)</th>
+              <th class="pb-3 pr-4">Prediction</th><th class="pb-3 pr-4">Confidence</th><th class="pb-3">Risk</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border-soft">
+            {% for r in records %}
+            <tr class="hover:bg-white/[0.02] transition">
+              <td class="py-3 pr-4 text-txt-muted">#{{ r.id }}</td>
+              <td class="py-3 pr-4 text-txt">{{ r.patient_id }}</td>
+              <td class="py-3 pr-4 text-txt-muted">{{ r.timestamp }}</td>
+              <td class="py-3 pr-4 text-txt-muted">{{ "Parkinson's Indicators" if r.prediction == 1 else "Healthy" }}</td>
+              <td class="py-3 pr-4 text-txt">{{ '%.1f'|format(r.probability*100) }}%</td>
+              <td class="py-3">
+                <span class="px-2.5 py-1 rounded-full text-[10px] uppercase font-bold
+                  {% if r.risk_tier == 'Low' %}bg-risk-low/15 text-risk-low
+                  {% elif r.risk_tier == 'Moderate' %}bg-risk-mod/15 text-risk-mod
+                  {% else %}bg-risk-high/15 text-risk-high{% endif %}">
+                  {{ r.risk_tier }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-card">
-          <div class="stat-icon"><i class="bi bi-shield-fill-exclamation"></i></div>
-          <div class="stat-value">{{ stats.high_risk_count }}</div>
-          <div class="stat-label">High-Risk Cases</div>
-        </div>
+      {% else %}
+      <div class="text-center py-16">
+        <span class="material-symbols-outlined text-4xl text-txt-faint">inbox</span>
+        <p class="text-txt-muted text-sm mt-3">No predictions logged yet. Run a screening to see it appear here.</p>
       </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-card">
-          <div class="stat-icon"><i class="bi bi-percent"></i></div>
-          <div class="stat-value">{{ stats.avg_confidence }}%</div>
-          <div class="stat-label">Avg. Confidence</div>
-        </div>
-      </div>
+      {% endif %}
     </div>
 
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="glass-card p-4">
-          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-            <h6 class="mb-0" style="font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--teal-500); font-weight:700;">
-              <i class="bi bi-clock-history me-1"></i>Recent Predictions
-            </h6>
-            <a href="{{ url_for('admin.export_csv') }}" class="btn nv-btn-outline btn-sm"><i class="bi bi-download me-1"></i>Export CSV</a>
-          </div>
+    <!-- Right column: risk distribution + model performance -->
+    <div class="lg:col-span-4 space-y-4">
 
-          {% if records %}
-          <div class="table-responsive">
-            <table class="table nv-table mb-0">
-              <thead>
-                <tr>
-                  <th>ID</th><th>Patient</th><th>Timestamp (UTC)</th><th>Prediction</th><th>Confidence</th><th>Risk</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for r in records %}
-                <tr>
-                  <td>#{{ r.id }}</td>
-                  <td>{{ r.patient_id }}</td>
-                  <td>{{ r.timestamp }}</td>
-                  <td>{{ "Parkinson's Indicators" if r.prediction == 1 else "Healthy" }}</td>
-                  <td>{{ '%.1f'|format(r.probability*100) }}%</td>
-                  <td><span class="badge-risk {{ r.risk_tier }}">{{ r.risk_tier }}</span></td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-          {% else %}
-          <div class="text-center py-5" style="color:var(--text-muted);">
-            <i class="bi bi-inbox" style="font-size:2.2rem; opacity:.5;"></i>
-            <p class="mt-2 mb-0">No predictions logged yet. Run a screening to see it appear here.</p>
-          </div>
-          {% endif %}
+      <div class="glass rounded-xl p-6">
+        <h3 class="font-mono text-[11px] uppercase tracking-widest text-secondary mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">donut_large</span>Risk Distribution
+        </h3>
+        {% if stats.total_predictions > 0 %}
+        <canvas id="riskChart" height="180"></canvas>
+        {% else %}
+        <p class="text-txt-faint text-xs text-center py-8">No data yet — run a few screenings to populate this chart.</p>
+        {% endif %}
+      </div>
+
+      <div class="glass rounded-xl p-6">
+        <h3 class="font-mono text-[11px] uppercase tracking-widest text-secondary mb-4 flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">memory</span>Model Performance
+        </h3>
+        <div class="space-y-3 font-mono text-xs">
+          <div class="flex justify-between border-b border-border-soft pb-2.5"><span class="text-txt-muted">Model</span><span class="text-txt">{{ model_name }}</span></div>
+          <div class="flex justify-between border-b border-border-soft pb-2.5"><span class="text-txt-muted">Accuracy</span><span class="text-txt">{{ '%.1f'|format(metrics.accuracy*100) }}%</span></div>
+          <div class="flex justify-between border-b border-border-soft pb-2.5"><span class="text-txt-muted">Precision</span><span class="text-txt">{{ '%.1f'|format(metrics.precision*100) }}%</span></div>
+          <div class="flex justify-between border-b border-border-soft pb-2.5"><span class="text-txt-muted">Recall</span><span class="text-txt">{{ '%.1f'|format(metrics.recall*100) }}%</span></div>
+          <div class="flex justify-between"><span class="text-txt-muted">F1-Score</span><span class="text-txt">{{ '%.1f'|format(metrics.f1_score*100) }}%</span></div>
         </div>
       </div>
 
-      <div class="col-lg-4">
-        <div class="glass-card p-4">
-          <h6 class="mb-3" style="font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--teal-500); font-weight:700;">
-            <i class="bi bi-cpu me-1"></i>Model Performance
-          </h6>
-          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--surface-border);">
-            <span style="color:var(--text-secondary); font-size:.85rem;">Model</span><strong>{{ model_name }}</strong>
-          </div>
-          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--surface-border);">
-            <span style="color:var(--text-secondary); font-size:.85rem;">Accuracy</span><strong>{{ '%.1f'|format(metrics.accuracy*100) }}%</strong>
-          </div>
-          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--surface-border);">
-            <span style="color:var(--text-secondary); font-size:.85rem;">Precision</span><strong>{{ '%.1f'|format(metrics.precision*100) }}%</strong>
-          </div>
-          <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--surface-border);">
-            <span style="color:var(--text-secondary); font-size:.85rem;">Recall</span><strong>{{ '%.1f'|format(metrics.recall*100) }}%</strong>
-          </div>
-          <div class="d-flex justify-content-between py-2">
-            <span style="color:var(--text-secondary); font-size:.85rem;">F1-Score</span><strong>{{ '%.1f'|format(metrics.f1_score*100) }}%</strong>
-          </div>
-        </div>
-
-        <div class="glass-card p-4 mt-3" style="background: rgba(241,169,59,0.06); border-color: rgba(241,169,59,0.2);">
-          <small style="color: var(--text-secondary); font-size: .8rem; line-height:1.5;">
-            <i class="bi bi-shield-lock me-1" style="color:#E8A33D;"></i>
-            This dashboard has no authentication in the default setup. Add access control before exposing it on a public deployment — see the README section "Securing the Admin Page."
-          </small>
-        </div>
+      <div class="rounded-xl p-5 bg-risk-mod/10 border border-risk-mod/25">
+        <p class="text-[11px] text-txt-muted leading-relaxed flex gap-2">
+          <span class="material-symbols-outlined text-[16px] text-risk-mod shrink-0">shield_lock</span>
+          This dashboard has no authentication in the default setup. Add access control before exposing it on a public deployment — see the README section "Securing the Admin Page."
+        </p>
       </div>
     </div>
-
   </div>
-</section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if stats.total_predictions > 0 %}
+<script>
+  new Chart(document.getElementById('riskChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Low', 'Moderate', 'High'],
+      datasets: [{
+        data: [{{ stats.low_risk_count }}, {{ stats.moderate_risk_count }}, {{ stats.high_risk_count }}],
+        backgroundColor: ['#2CFFB0', '#FFC93C', '#FF3B5C'],
+        borderColor: '#0D0D14',
+        borderWidth: 3,
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#9C99AE', font: { size: 11, family: 'JetBrains Mono' }, padding: 14 } }
+      },
+      cutout: '65%',
+    }
+  });
+</script>
+{% endif %}
 {% endblock %}

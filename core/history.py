@@ -73,6 +73,8 @@ def get_stats():
     pd_count = conn.execute("SELECT COUNT(*) AS c FROM predictions WHERE prediction = 1").fetchone()["c"]
     avg_conf = conn.execute("SELECT AVG(probability) AS a FROM predictions").fetchone()["a"] or 0
     high_risk = conn.execute("SELECT COUNT(*) AS c FROM predictions WHERE risk_tier = 'High'").fetchone()["c"]
+    moderate_risk = conn.execute("SELECT COUNT(*) AS c FROM predictions WHERE risk_tier = 'Moderate'").fetchone()["c"]
+    low_risk = conn.execute("SELECT COUNT(*) AS c FROM predictions WHERE risk_tier = 'Low'").fetchone()["c"]
     conn.close()
     return {
         "total_predictions": total,
@@ -80,6 +82,8 @@ def get_stats():
         "healthy_flagged": total - pd_count,
         "avg_confidence": round(avg_conf * 100, 1),
         "high_risk_count": high_risk,
+        "moderate_risk_count": moderate_risk,
+        "low_risk_count": low_risk,
     }
 
 
